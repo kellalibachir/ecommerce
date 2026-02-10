@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AURA | Future Fashion</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Space Grotesk', 'sans-serif'],
+                        display: ['Syne', 'sans-serif'],
+                    },
+                    colors: {
+                        'aura-black': '#0a0a0a',
+                        'aura-dark': '#121212',
+                        'aura-gray': '#1f1f1f',
+                        'neon-lime': '#ccff00',
+                        'neon-blue': '#00f0ff',
+                        'neon-purple': '#bd00ff',
+                    },
+                    animation: {
+                        'spin-slow': 'spin 12s linear infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                        'marquee': 'marquee 25s linear infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-20px)' },
+                        },
+                        marquee: {
+                            '0%': { transform: 'translateX(0%)' },
+                            '100%': { transform: 'translateX(-100%)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #0a0a0a;
+            color: #ffffff;
+            overflow-x: hidden;
+            cursor: none; /* Custom cursor */
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0a0a0a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #333;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #ccff00;
+        }
+
+        /* Grain Overlay */
+        .grain-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+            opacity: 0.05;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        /* Custom Cursor */
+        .cursor-dot,
+        .cursor-outline {
+            position: fixed;
+            top: 0;
+            left: 0;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            z-index: 10000;
+            pointer-events: none;
+        }
+        .cursor-dot {
+            width: 8px;
+            height: 8px;
+            background-color: #ccff00;
+        }
+        .cursor-outline {
+            width: 40px;
+            height: 40px;
+            border: 1px solid rgba(204, 255, 0, 0.5);
+            transition: width 0.2s, height 0.2s, background-color 0.2s;
+        }
+
+        /* Hover Effects */
+        .hover-trigger:hover ~ .cursor-outline,
+        .hover-trigger:hover .cursor-outline {
+            width: 80px;
+            height: 80px;
+            background-color: rgba(204, 255, 0, 0.1);
+            border-color: transparent;
+            backdrop-filter: blur(2px);
+        }
+
+        /* Text Stroke */
+        .text-stroke {
+            -webkit-text-stroke: 1px rgba(255, 255, 255, 0.3);
+            color: transparent;
+            transition: all 0.5s ease;
+        }
+        .text-stroke:hover {
+            -webkit-text-stroke: 1px #ccff00;
+            color: rgba(204, 255, 0, 0.1);
+        }
+
+        /* Marquee */
+        .marquee-container {
+            overflow: hidden;
+            white-space: nowrap;
+        }
+        .marquee-content {
+            display: inline-block;
+            animation: marquee 20s linear infinite;
+        }
+
+        /* Product Card Hover */
+        .product-card:hover .product-img {
+            transform: scale(1.05);
+        }
+        .product-card:hover .add-btn {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Loader */
+        #loader {
+            position: fixed;
+            inset: 0;
+            background: #0a0a0a;
+            z-index: 10001;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.5s ease;
+        }
+        .loader-text {
+            font-family: 'Syne', sans-serif;
+            font-size: 4rem;
+            font-weight: 800;
+            color: #ccff00;
+            animation: glitch 1s linear infinite;
+        }
+        @keyframes glitch {
+            2%, 64% { transform: translate(2px,0) skew(0deg); }
+            4%, 60% { transform: translate(-2px,0) skew(0deg); }
+            62% { transform: translate(0,0) skew(5deg); }
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-neon-lime selection:text-black">
+
+    <!-- Grain Overlay -->
+    <div class="grain-overlay"></div>
+
+    <!-- Custom Cursor -->
+    <div class="cursor-dot hidden md:block"></div>
+    <div class="cursor-outline hidden md:block"></div>
+
+    <!-- Loader -->
+    <div id="loader">
+        <div class="loader-text">AURA</div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 top-0 left-0 px-6 py-6 mix-blend-difference text-white flex justify-between items-center">
+        <a href="#" class="text-3xl font-display font-bold tracking-tighter hover-trigger">AURA.</a>
+        
+        <div class="hidden md:flex space-x-12 font-medium text-sm tracking-widest uppercase">
+            <a href="#collection" class="hover:text-neon-lime transition-colors hover-trigger">Collection</a>
+            <a href="#about" class="hover:text-neon-lime transition-colors hover-trigger">Manifesto</a>
+            <a href="#lookbook" class="hover:text-neon-lime transition-colors hover-trigger">Lookbook</a>
+        </div>
+
+        <div class="flex items-center space-x-6">
+            <button class="hover-trigger hover:text-neon-lime transition-colors"><i class="fas fa-search text-xl"></i></button>
+            <button onclick="toggleCart()" class="relative hover-trigger hover:text-neon-lime transition-colors">
+                <i class="fas fa-shopping-bag text-xl"></i>
+                <span id="cart-count" class="absolute -top-2 -right-2 bg-neon-lime text-black text-xs font-bold w-5 h-5 flex items-center justify-center rounded-full opacity-0 transition-opacity duration-300">0</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Cart Sidebar -->
+    <div id="cart-sidebar" class="fixed inset-y-0 right-0 w-full md:w-[450px] bg-aura-dark z-[60] transform translate-x-full transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] shadow-2xl border-l border-white/10 flex flex-col">
+        <div class="p-8 flex justify-between items-center border-b border-white/10">
+            <h2 class="text-2xl font-display font-bold">YOUR CART</h2>
+            <button onclick="toggleCart()" class="hover:text-neon-lime hover-trigger"><i class="fas fa-times text-xl"></i></button>
+        </div>
+        
+        <div id="cart-items" class="flex-1 overflow-y-auto p-8 space-y-6">
+            <!-- Cart items injected here -->
+            <div class="text-center text-gray-500 mt-20 font-mono text-sm">YOUR BAG IS EMPTY</div>
+        </div>
+
+        <div class="p-8 border-t border-white/10 bg-aura-black">
+            <div class="flex justify-between mb-4 text-lg font-medium">
+                <span>SUBTOTAL</span>
+                <span id="cart-total">$0.00</span>
+            </div>
+            <p class="text-xs text-gray-500 mb-6">Shipping & taxes calculated at checkout.</p>
+            <button class="w-full bg-neon-lime text-black font-bold py-4 uppercase tracking-widest hover:bg-white transition-colors hover-trigger">Checkout</button>
+        </div>
+    </div>
+    <div id="cart-overlay" onclick="toggleCart()" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[55] opacity-0 pointer-events-none transition-opacity duration-500"></div>
+
+    <!-- Hero Section -->
+    <section class="relative h-screen w-full overflow-hidden flex items-center justify-center">
+        <!-- Background Video/Image Placeholder -->
+        <div class="absolute inset-0 z-0">
+            <img src="https://images.unsplash.com/photo-1509631179647-0177331693ae?q=80&w=2832&auto=format&fit=crop" class="w-full h-full object-cover opacity-60 scale-110" id="hero-bg" alt="Fashion Model">
+            <div class="absolute inset-0 bg-gradient-to-b from-aura-black/30 via-transparent to-aura-black"></div>
+        </div>
+
+        <div class="relative z-10 text-center px-4">
+            <p class="text-neon-lime font-mono text-sm tracking-[0.5em] mb-4 opacity-0 translate-y-10" id="hero-subtitle">SS / 2026 COLLECTION</p>
+            <h1 class="text-6xl md:text-9xl font-display font-bold leading-none tracking-tighter mix-blend-overlay opacity-0 translate-y-10" id="hero-title">
+                DIGITAL<br><span class="text-transparent bg-clip-text bg-gradient-to-r from-neon-lime to-neon-blue">NOMAD</span>
+            </h1>
+            <div class="mt-12 opacity-0 translate-y-10" id="hero-cta">
+                <a href="#collection" class="group relative inline-flex items-center justify-center px-8 py-4 overflow-hidden font-bold text-white transition-all duration-300 bg-transparent border border-white/30 hover:border-neon-lime hover-trigger">
+                    <span class="absolute w-0 h-0 transition-all duration-500 ease-out bg-neon-lime rounded-full group-hover:w-56 group-hover:h-56 opacity-10"></span>
+                    <span class="relative tracking-widest text-sm">EXPLORE COLLECTION</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Scroll Indicator -->
+        <div class="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 opacity-50">
+            <span class="text-[10px] tracking-widest uppercase">Scroll</span>
+            <div class="w-[1px] h-12 bg-gradient-to-b from-white to-transparent"></div>
+        </div>
+    </section>
+
+    <!-- Marquee Separator -->
+    <div class="bg-neon-lime text-black py-3 overflow-hidden border-y border-black">
+        <div class="marquee-container">
+            <div class="marquee-content font-display font-bold text-xl uppercase tracking-tight">
+                Free Shipping Worldwide • New Season Drop • Cyber Punk Aesthetics • Sustainable Tech Wear • Free Shipping Worldwide • New Season Drop • Cyber Punk Aesthetics • Sustainable Tech Wear •
+            </div>
+        </div>
+    </div>
+
+    <!-- Featured Categories -->
+    <section class="py-24 px-6 md:px-12 bg-aura-black">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 h-[80vh]">
+            <div class="group relative overflow-hidden cursor-pointer hover-trigger" onclick="filterCategory('outerwear')">
+                <img src="https://images.unsplash.com/photo-1551488852-0801751ac367?q=80&w=2000&auto=format&fit=crop" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 grayscale group-hover:grayscale-0" alt="Outerwear">
+                <div class="absolute inset-0 bg-black/40 group-hover:bg-black/20 transition-colors"></div>
+                <div class="absolute bottom-8 left-8">
+                    <h3 class="text-4xl font-display font-bold mb-2 text-stroke group-hover:text-white">OUTER<br>WEAR</h3>
+                    <div class="w-12 h-1 bg-neon-lime transform scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300"></div>
+                </div>
+            </div>
+            <div class="group relative overflow-hidden cursor-pointer hover-trigger" onclick="filterCategory('tech')">
+                <img src="https://images.unsplash.com/photo-1551028919-ac76c9028d1e?q=80&w=2000&auto=format&fit=crop" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 grayscale group-hover:grayscale-0" alt="Tech Gear">
+                <div class="absolute inset-0 bg-black/40 group-hover:bg-black/20 transition-colors"></div>
+                <div class="absolute bottom-8 left-8">
+                    <h3 class="text-4xl font-display font-bold mb-2 text-stroke group-hover:text-white">TECH<br>GEAR</h3>
+                    <div class="w-12 h-1 bg-neon-blue transform scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300"></div>
+                </div>
+            </div>
+            <div class="group relative overflow-hidden cursor-pointer hover-trigger" onclick="filterCategory('footwear')">
+                <img src="https://images.unsplash.com/photo-1608231387042-66d1773070a5?q=80&w=2000&auto=format&fit=crop" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 grayscale group-hover:grayscale-0" alt="Footwear">
+                <div class="absolute inset-0 bg-black/40 group-hover:bg-black/20 transition-colors"></div>
+                <div class="absolute bottom-8 left-8">
+                    <h3 class="text-4xl font-display font-bold mb-2 text-stroke group-hover:text-white">FOOT<br>WEAR</h3>
+                    <div class="w-12 h-1 bg-neon-purple transform scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Product Grid -->
+    <section id="collection" class="py-24 px-6 md:px-12 bg-aura-black relative">
+        <div class="flex flex-col md:flex-row justify-between items-end mb-16">
+            <div>
+                <h2 class="text-5xl md:text-7xl font-display font-bold mb-4">THE<br>COLLECTION</h2>
+                <p class="text-gray-400 max-w-md">Engineered for the urban environment. High-performance materials meet avant-garde design.</p>
+            </div>
+            
+            <!-- Filters -->
+            <div class="flex space-x-4 mt-8 md:mt-0 overflow-x-auto pb-2 md:pb-0 w-full md:w-auto">
+                <button onclick="filterCategory('all')" class="filter-btn active px-6 py-2 border border-white/20 rounded-full text-sm hover:bg-white hover:text-black transition-all whitespace-nowrap" data-filter="all">All Items</button>
+                <button onclick="filterCategory('outerwear')" class="filter-btn px-6 py-2 border border-white/20 rounded-full text-sm hover:bg-white hover:text-black transition-all whitespace-nowrap" data-filter="outerwear">Outerwear</button>
+                <button onclick="filterCategory('tops')" class="filter-btn px-6 py-2 border border-white/20 rounded-full text-sm hover:bg-white hover:text-black transition-all whitespace-nowrap" data-filter="tops">Tops</button>
+                <button onclick="filterCategory('bottoms')" class="filter-btn px-6 py-2 border border-white/20 rounded-full text-sm hover:bg-white hover:text-black transition-all whitespace-nowrap" data-filter="bottoms">Bottoms</button>
+            </div>
+        </div>
+
+        <div id="product-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-16">
+            <!-- Products injected via JS -->
+        </div>
+    </section>
+
+    <!-- Lookbook / Parallax Section -->
+    <section id="lookbook" class="py-24 bg-aura-dark overflow-hidden">
+        <div class="container mx-auto px-6">
+            <div class="flex flex-col md:flex-row items-center gap-12">
+                <div class="w-full md:w-1/2 relative">
+                    <div class="absolute -top-10 -left-10 w-40 h-40 bg-neon-lime rounded-full blur-[100px] opacity-20"></div>
+                    <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=2000&auto=format&fit=crop" class="w-full h-[600px] object-cover grayscale hover:grayscale-0 transition-all duration-700" alt="Lookbook 1">
+                    <div class="absolute bottom-4 right-4 bg-black/80 backdrop-blur p-4 border border-white/10">
+                        <p class="font-mono text-xs text-neon-lime">MODEL: A-774</p>
+                        <p class="font-bold">CYBER TRENCH COAT</p>
+                    </div>
+                </div>
+                <div class="w-full md:w-1/2 space-y-8">
+                    <h2 class="text-5xl md:text-7xl font-display font-bold leading-tight">REDEFINE<br>YOUR<br>REALITY</h2>
+                    <p class="text-gray-400 text-lg leading-relaxed">
+                        Our latest lookbook explores the intersection of high fashion and dystopian utility. 
+                        Designed for those who navigate the concrete jungle with precision and style.
+                    </p>
+                    <div class="grid grid-cols-2 gap-6">
+                        <div class="border-t border-white/20 pt-4">
+                            <h4 class="font-bold text-xl mb-2">WATERPROOF</h4>
+                            <p class="text-sm text-gray-500">Nano-tech coating repels all liquids.</p>
+                        </div>
+                        <div class="border-t border-white/20 pt-4">
+                            <h4 class="font-bold text-xl mb-2">THERMAL</h4>
+                            <p class="text-sm text-gray-500">Self-regulating temperature core.</p>
+                        </div>
+                    </div>
+                    <button class="px-8 py-4 bg-white text-black font-bold hover:bg-neon-lime transition-colors hover-trigger">VIEW LOOKBOOK</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Newsletter -->
+    <section class="py-32 px-6 border-t border-white/10 bg-aura-black relative overflow-hidden">
+        <div class="absolute inset-0 flex items-center justify-center opacity-5 pointer-events-none">
+            <span class="text-[20vw] font-display font-bold">JOIN</span>
+        </div>
+        <div class="max-w-3xl mx-auto text-center relative z-10">
+            <h2 class="text-4xl md:text-6xl font-display font-bold mb-8">GET 10% OFF</h2>
+            <p class="text-gray-400 mb-10">Subscribe to the AURA newsletter for exclusive access to drops, lookbooks, and secret sales.</p>
+            <form class="flex flex-col md:flex-row gap-4" onsubmit="event.preventDefault(); alert('Welcome to the future.');">
+                <input type="email" placeholder="ENTER YOUR EMAIL" class="flex-1 bg-transparent border-b border-white/30 py-4 px-2 focus:outline-none focus:border-neon-lime text-white placeholder-gray-600 font-mono">
+                <button type="submit" class="px-8 py-4 bg-neon-lime text-black font-bold hover:bg-white transition-colors hover-trigger">SUBSCRIBE</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-black pt-20 pb-10 px-6 border-t border-white/10">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-12 mb-20">
+            <div class="space-y-6">
+                <a href="#" class="text-4xl font-display font-bold tracking-tighter">AURA.</a>
+                <p class="text-gray-500 text-sm">Est. 2026. Clothing for the post-digital age. Designed in Neo-Tokyo.</p>
+                <div class="flex space-x-4">
+                    <a href="#" class="w-10 h-10 rounded-full border border-white/20 flex items-center justify-center hover:bg-neon-lime hover:text-black hover:border-neon-lime transition-all hover-trigger"><i class="fab fa-instagram"></i></a>
+                    <a href="#" class="w-10 h-10 rounded-full border border-white/20 flex items-center justify-center hover:bg-neon-lime hover:text-black hover:border-neon-lime transition-all hover-trigger"><i class="fab fa-twitter"></i></a>
+                    <a href="#" class="w-10 h-10 rounded-full border border-white/20 flex items-center justify-center hover:bg-neon-lime hover:text-black hover:border-neon-lime transition-all hover-trigger"><i class="fab fa-discord"></i></a>
+                </div>
+            </div>
+            
+            <div>
+                <h4 class="font-bold mb-6 text-neon-lime">SHOP</h4>
+                <ul class="space-y-4 text-gray-400 text-sm">
+                    <li><a href="#" class="hover:text-white transition-colors hover-trigger">New Arrivals</a></li>
+                    <li><a href="#" class="hover:text-white transition-colors hover-trigger">Best Sellers</a></li>
+                    <li><a href="#" class="hover:text-white transition-colors hover-trigger">Accessories</a></li>
+                    <li><a href="#" class="hover:text-white transition-colors hover-trigger">Sale</a></li>
+                </ul>
+            </div>
+
+            <div>
+                <h4 class="font-bold mb-6 text-neon-blue">SUPPORT</h4>
+                <ul class="space-y-4 text-gray-400 text-sm">
+                    <li><a href="#" class="hover:text-white transition-colors hover-trigger">Help Center</a></li>
+                    <li><a href="#" class="hover:text-white transition-colors hover-trigger">Shipping & Returns</a></li>
+                    <li><a href="#" class="hover:text-white transition-colors hover-trigger">Size Guide</a></li>
+                    <li><a href="#" class="hover:text-white transition-colors hover-trigger">Contact Us</a></li>
+                </ul>
+            </div>
+
+            <div>
+                <h4 class="font-bold mb-6 text-neon-purple">LEGAL</h4>
+                <ul class="space-y-4 text-gray-400 text-sm">
+                    <li><a href="#" class="hover:text-white transition-colors hover-trigger">Privacy Policy</a></li>
+                    <li><a href="#" class="hover:text-white transition-colors hover-trigger">Terms of Service</a></li>
+                    <li><a href="#" class="hover:text-white transition-colors hover-trigger">Cookie Policy</a></li>
+                </ul>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // --- Data ---
+        const products = [
+            {
+                id: 1,
+                name: "CYBER TRENCH COAT",
+                price: 450,
+                category: "outerwear",
+                image: "https://images.unsplash.com/photo-1591047139829-d91aecb6caea?q=80&w=1000&auto=format&fit=crop",
+                tag: "BESTSELLER"
+            },
+            {
+                id: 2,
+                name: "NEON PUFFER JACKET",
+                price: 320,
+                category: "outerwear",
+                image: "https://images.unsplash.com/photo-1544022613-e87ca75a784a?q=80&w=1000&auto=format&fit=crop",
+                tag: "NEW"
+            },
+            {
+                id: 3,
+                name: "UTILITY CARGO PANTS",
+                price: 180,
+                category: "bottoms",
+                image: "https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?q=80&w=1000&auto=format&fit=crop",
+                tag: null
+            },
+            {
+                id: 4,
+                name: "TECH-KNIT HOODIE",
+                price: 150,
+                category: "tops",
+                image: "https://images.unsplash.com/photo-1556905055-8f358a7a47b2?q=80&w=1000&auto=format&fit=crop",
+                tag: "LIMITED"
+            },
+            {
+                id: 5,
+                name: "OVERSIZED BOMBER",
+                price: 290,
+                category: "outerwear",
+                image: "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?q=80&w=1000&auto=format&fit=crop",
+                tag: null
+            },
+            {
+                id: 6,
+                name: "STREET RUNNER V2",
+                price: 210,
+                category: "footwear",
+                image: "https://images.unsplash.com/photo-1600185365926-3a2ce3cdb9eb?q=80&w=1000&auto=format&fit=crop",
+                tag: "HOT"
+            },
+            {
+                id: 7,
+                name: "GRAPHIC T-SHIRT",
+                price: 65,
+                category: "tops",
+                image: "https://images.unsplash.com/photo-1576566588028-4147f3842f27?q=80&w=1000&auto=format&fit=crop",
+                tag: null
+            },
+            {
+                id: 8,
+                name: "TACTICAL VEST",
+                price: 130,
+                category: "outerwear",
+                image: "https://images.unsplash.com/photo-1559582798-678dfc71ccd8?q=80&w=1000&auto=format&fit=crop",
+                tag: null
+            },
+            {
+                id: 9,
+                name: "WIDE LEG DENIM",
+                price: 140,
+                category: "bottoms",
+                image: "https://images.unsplash.com/photo-1541099649105-f69ad21f3246?q=80&w=1000&auto=format&fit=crop",
+                tag: null
+            }
+        ];
+
+        let cart = [];
+
+        // --- Initialization ---
+        document.addEventListener('DOMContentLoaded', () => {
+            // Loader
+            setTimeout(() => {
+                document.getElementById('loader').style.opacity = '0';
+                setTimeout(() => {
+                    document.getElementById('loader').style.display = 'none';
+                    initAnimations();
+                }, 500);
+            }, 1500);
+
+            renderProducts('all');
+            initCursor();
+        });
+
+        // --- Animations ---
+        function initAnimations() {
+            gsap.to("#hero-subtitle", { opacity: 1, y: 0, duration: 1, ease: "power3.out", delay: 0.2 });
+            gsap.to("#hero-title", { opacity: 1, y: 0, duration: 1, ease: "power3.out", delay: 0.4 });
+            gsap.to("#hero-cta", { opacity: 1, y: 0, duration: 1, ease: "power3.out", delay: 0.6 });
+            
+            // Parallax Hero
+            gsap.to("#hero-bg", {
+                scrollTrigger: {
+                    trigger: "body",
+                    start: "top top",
+                    end: "bottom top",
+                    scrub: true
+                },
+                y: 200,
+                scale: 1
+            });
+        }
+
+        // --- Custom Cursor ---
+        function initCursor() {
+            const dot = document.querySelector('.cursor-dot');
+            const outline = document.querySelector('.cursor-outline');
+
+            window.addEventListener('mousemove', (e) => {
+                const posX = e.clientX;
+                const posY = e.clientY;
+
+                // Dot follows instantly
+                dot.style.left = `${posX}px`;
+                dot.style.top = `${posY}px`;
+
+                // Outline follows with lag
+                outline.animate({
+                    left: `${posX}px`,
+                    top: `${posY}px`
+                }, { duration: 500, fill: "forwards" });
+            });
+        }
+
+        // --- Product Rendering ---
+        function renderProducts(filter) {
+            const grid = document.getElementById('product-grid');
+            grid.innerHTML = '';
+
+            const filtered = filter === 'all' ? products : products.filter(p => p.category === filter);
+
+            filtered.forEach((product, index) => {
+                const card = document.createElement('div');
+                card.className = 'product-card group relative cursor-pointer hover-trigger';
+                card.style.animation = `fadeIn 0.5s ease forwards ${index * 0.1}s`;
+                card.style.opacity = '0'; // Initial state for animation
+
+                card.innerHTML = `
+                    <div class="relative overflow-hidden bg-aura-gray aspect-[3/4] mb-4">
+                        <img src="${product.image}" alt="${product.name}" class="product-img w-full h-full object-cover transition-transform duration-700">
+                        ${product.tag ? `<span class="absolute top-4 left-4 bg-neon-lime text-black text-xs font-bold px-3 py-1 uppercase tracking-wider">${product.tag}</span>` : ''}
+                        
+                        <button onclick="addToCart(${product.id})" class="add-btn absolute bottom-0 left-0 w-full bg-white text-black font-bold py-4 uppercase tracking-widest transform translate-y-full opacity-0 transition-all duration-300 hover:bg-neon-lime">
+                            Add to Cart
+                        </button>
+                    </div>
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h3 class="text-lg font-bold mb-1 group-hover:text-neon-lime transition-colors">${product.name}</h3>
+                            <p class="text-gray-500 text-sm">${product.category.toUpperCase()}</p>
+                        </div>
+                        <span class="font-mono text-lg">$${product.price}</span>
+                    </div>
+                `;
+                grid.appendChild(card);
+                
+                // Trigger reflow for animation
+                setTimeout(() => card.style.opacity = '1', 50);
+            });
+
+            // Update active filter button
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                if(btn.dataset.filter === filter) {
+                    btn.classList.add('bg-white', 'text-black');
+                    btn.classList.remove('border-white/20');
+                } else {
+                    btn.classList.remove('bg-white', 'text-black');
+                    btn.classList.add('border-white/20');
+                }
+            });
+        }
+
+        function filterCategory(cat) {
+            renderProducts(cat);
+        }
+
+        // --- Cart Logic ---
+        function toggleCart() {
+            const sidebar = document.getElementById('cart-sidebar');
+            const overlay = document.getElementById('cart-overlay');
+            const isOpen = !sidebar.classList.contains('translate-x-full');
+
+            if (isOpen) {
+                sidebar.classList.add('translate-x-full');
+                overlay.classList.remove('opacity-100', 'pointer-events-auto');
+                overlay.classList.add('opacity-0', 'pointer-events-none');
+            } else {
+                sidebar.classList.remove('translate-x-full');
+                overlay.classList.remove('opacity-0', 'pointer-events-none');
+                overlay.classList.add('opacity-100', 'pointer-events-auto');
+            }
+        }
+
+        function addToCart(id) {
+            const product = products.find(p => p.id === id);
+            const existing = cart.find(item => item.id === id);
+
+            if (existing) {
+                existing.qty++;
+            } else {
+                cart.push({ ...product, qty: 1 });
+            }
+
+            updateCartUI();
+            
+            // Open cart automatically on add
+            const sidebar = document.getElementById('cart-sidebar');
+            if(sidebar.classList.contains('translate-x-full')) {
+                toggleCart();
+            }
+        }
+
+        function removeFromCart(id) {
+            cart = cart.filter(item => item.id !== id);
+            updateCartUI();
+        }
+
+        function updateQty(id, change) {
+            const item = cart.find(i => i.id === id);
+            if (item) {
+                item.qty += change;
+                if (item.qty <= 0) removeFromCart(id);
+                else updateCartUI();
+            }
+        }
+
+        function updateCartUI() {
+            const container = document.getElementById('cart-items');
+            const countBadge = document.getElementById('cart-count');
+            const totalEl = document.getElementById('cart-total');
+            
+            // Update Count
+            const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
+            countBadge.innerText = totalQty;
+            countBadge.style.opacity = totalQty > 0 ? '1' : '0';
+
+            // Update List
+            if (cart.length === 0) {
+                container.innerHTML = '<div class="text-center text-gray-500 mt-20 font-mono text-sm">YOUR BAG IS EMPTY</div>';
+                totalEl.innerText = '$0.00';
+                return;
+            }
+
+            container.innerHTML = cart.map(item => `
+                <div class="flex gap-4 animate-fade-in">
+                    <div class="w-20 h-24 bg-aura-gray flex-shrink-0">
+                        <img src="${item.image}" class="w-full h-full object-cover">
+                    </div>
+                    <div class="flex-1 flex flex-col justify-between">
+                        <div>
+                            <h4 class="font-bold text-sm">${item.name}</h4>
+                            <p class="text-gray-500 text-xs">$${item.price}</p>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <div class="flex items-center border border-white/20 rounded-full px-2 py-1">
+                                <button onclick="updateQty(${item.id}, -1)" class="px-2 text-xs hover:text-neon-lime">-</button>
+                                <span class="text-xs mx-2 font-mono">${item.qty}</span>
+                                <button onclick="updateQty(${item.id}, 1)" class="px-2 text-xs hover:text-neon-lime">+</button>
+                            </div>
+                            <button onclick="removeFromCart(${item.id})" class="text-xs text-gray-500 hover:text-red-500 underline">Remove</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            // Update Total
+            const total = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+            totalEl.innerText = '$' + total.toFixed(2);
+        }
+
+        // Add simple fade in keyframe dynamically
+        const styleSheet = document.createElement("style");
+        styleSheet.innerText = `
+            @keyframes fadeIn {
+                from { opacity: 0; transform: translateY(20px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+            .animate-fade-in {
+                animation: fadeIn 0.3s ease-out forwards;
+            }
+        `;
+        document.head.appendChild(styleSheet);
+
+    </script>
+</body>
+</html>
